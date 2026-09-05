@@ -68,17 +68,3 @@ fun DashboardChartComp() {
     }
 }
 
-@Composable
-fun DashboardDateComp() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 16.dp, horizontal = 32.dp)
-    ) {
-        Box(Modifier.background(Color.Red).size(24.dp))
-        Spacer(Modifier.weight(1f))
-        ETTypography.Header("00 Month 2000")
-        Spacer(Modifier.weight(1f))
-        Box(Modifier.background(Color.Blue).size(24.dp))
-    }
-}

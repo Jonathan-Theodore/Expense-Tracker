@@ -1,5 +1,7 @@
 package io.deznic.expensetracker.data
 
+import java.util.UUID
+
 enum class ETag {
     // Base Tags acts like priority
     NONE, // Empty Tag
@@ -23,4 +25,12 @@ enum class ETag {
 
 class ETags (
     val Tags: List<ETag> = mutableListOf()
+)
+
+data class ETExpenseItem(
+    val Title : String,
+    val Date : String,
+    val Tags: ETags,
+    val Total: String,
+    val id : String = UUID.randomUUID().toString()
 )

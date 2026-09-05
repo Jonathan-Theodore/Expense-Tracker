@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import io.deznic.expensetracker.ui.components.DashboardChartComp
-import io.deznic.expensetracker.ui.components.DashboardDateComp
 import io.deznic.expensetracker.ui.components.DashboardExpenseComp
+import io.deznic.expensetracker.ui.components.DateSelectorComp
 import io.deznic.expensetracker.ui.components.TagComp
 import io.deznic.expensetracker.ui.components.TopBarComp
 import io.deznic.expensetracker.ui.theme.CascadiaMono
@@ -41,7 +41,7 @@ fun DashboardScreen() {
     ) {
         TopBarComp("temp")
         Spacer(Modifier.weight(1f))
-        DashboardDateComp()
+        DateSelectorComp()
         Spacer(Modifier.weight(1f))
         DashboardChartComp()
         Spacer(Modifier.weight(1f))

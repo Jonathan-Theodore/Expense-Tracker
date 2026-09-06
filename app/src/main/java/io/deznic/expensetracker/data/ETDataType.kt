@@ -27,10 +27,23 @@ class ETags (
     val Tags: List<ETag> = mutableListOf()
 )
 
+data class ETExpense(
+    val title : String,
+    val date : String,
+    val tags: ETags,
+    val total: String,
+    val id : String = UUID.randomUUID().toString()
+)
+
+val dummyETExpenseItem = listOf<ETExpenseItem>(
+    ETExpenseItem("buying thing", "0000", ETags()),
+    ETExpenseItem("item 2", "00040", ETags()),
+    ETExpenseItem("item 3", "02000", ETags())
+)
+
 data class ETExpenseItem(
-    val Title : String,
-    val Date : String,
-    val Tags: ETags,
-    val Total: String,
+    val name: String,
+    val total: String,
+    val categories: ETags,
     val id : String = UUID.randomUUID().toString()
 )

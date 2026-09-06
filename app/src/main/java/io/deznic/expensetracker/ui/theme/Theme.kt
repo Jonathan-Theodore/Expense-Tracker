@@ -1,5 +1,6 @@
 package io.deznic.expensetracker.ui.theme
 
+import androidx.compose.ui.text.font.FontFamily
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,42 +10,84 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 object ETTypography {
     @Composable
-    fun Title(text: String, bold: Boolean = false, color: Color = Color.Black) {
+    private fun _text(
+        text : String,
+        fontSize : TextUnit,
+        fontFamily : FontFamily,
+        color : Color,
+        fontWeight : FontWeight,
+        textAlign: TextAlign = TextAlign.Left,
+        mod : Modifier = Modifier
+    ) {
         Text(
             text = text,
-            fontFamily = CascadiaMono.Family,
-            fontSize = 16.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            color = color
+            modifier = mod,
+            color = color,
+//            autoSize = TODO(),
+            fontSize = fontSize,
+//            fontStyle = TODO(),
+            fontWeight = fontWeight,
+            fontFamily = fontFamily,
+//            letterSpacing = TODO(),
+//            textDecoration = TODO(),
+            textAlign = textAlign,
+//            lineHeight = TODO(),
+//            overflow = TODO(),
+//            softWrap = TODO(),
+//            maxLines = TODO(),
+//            minLines = TODO(),
+//            onTextLayout = TODO(),
+//            style = TODO()
+        )
+    }
+
+
+    @Composable
+    fun Title(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
+        _text(
+            text,
+            16.sp,
+            CascadiaMono.Family,
+            color = color,
+            if (bold) FontWeight.Bold else FontWeight.Normal,
+            textAlign = textAlign,
+            mod = mod
         )
     }
 
     @Composable
-    fun Header(text: String, bold: Boolean = false, color: Color = Color.Black) {
-        Text(
-            text = text,
-            fontFamily = CascadiaMono.Family,
-            fontSize = 20.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            color = color
+    fun Header(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
+        _text(
+            text,
+            20.sp,
+            CascadiaMono.Family,
+            color = color,
+            if (bold) FontWeight.Bold else FontWeight.Normal,
+            textAlign = textAlign,
+            mod = mod
         )
     }
 
     @Composable
-    fun Body(text: String, bold: Boolean = false, color: Color = Color.Black) {
-        Text(
-            text = text,
-            fontFamily = CascadiaMono.Family,
-            fontSize = 12.sp,
-            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
-            color = color
+    fun Body(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
+        _text(
+            text,
+            12.sp,
+            CascadiaMono.Family,
+            color = color,
+            if (bold) FontWeight.Bold else FontWeight.Normal,
+            textAlign = textAlign,
+            mod = mod
         )
     }
 }

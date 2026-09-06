@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,9 +32,11 @@ import io.deznic.expensetracker.ui.theme.CascadiaMono
 import io.deznic.expensetracker.ui.theme.CascadiaMonoItalic
 import io.deznic.expensetracker.ui.theme.ETTypography
 
-
+fun tes() {}
 @Composable
-fun DashboardScreen() {
+fun DashboardScreen(
+    navigateToExpensesHook: () -> Unit
+) {
     Column (
         modifier = Modifier
             .fillMaxSize()
@@ -53,12 +56,15 @@ fun DashboardScreen() {
                 .padding(32.dp)
 
         ) {
-            Box(
+            Button(
+                onClick = navigateToExpensesHook,
                 modifier = Modifier
                     .width(80.dp)
                     .height(80.dp)
                     .background(Color.Red)
-            )
+            ) {
+
+            }
             Spacer(Modifier.weight(1f))
             Box(
                 modifier = Modifier
@@ -73,5 +79,5 @@ fun DashboardScreen() {
 @Preview(showBackground = true, name = "Prototype")
 @Composable
 fun ProtoPreview() {
-    DashboardScreen()
+//    DashboardScreen()
 }

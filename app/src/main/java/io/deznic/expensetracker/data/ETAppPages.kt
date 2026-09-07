@@ -5,5 +5,5 @@ import androidx.navigation3.runtime.NavKey
 sealed interface ETAppPages : NavKey {
     object Dashboard : ETAppPages
     object ExpensesPage : ETAppPages
-    object ExpenseDetailPage : ETAppPages
+    data class ExpenseDetailPage(val expenseItem: ETExpense) : ETAppPages
 }

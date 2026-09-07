@@ -66,12 +66,13 @@ fun DashboardScreen(
 
             }
             Spacer(Modifier.weight(1f))
-            Box(
+            Button(
+                onClick = {},
                 modifier = Modifier
                     .width(80.dp)
                     .height(80.dp)
                     .background(Color.Blue)
-            )
+            ) {}
         }
     }
 }

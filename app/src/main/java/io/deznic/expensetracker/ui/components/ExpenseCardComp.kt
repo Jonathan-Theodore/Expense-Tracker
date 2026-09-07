@@ -1,6 +1,7 @@
 package io.deznic.expensetracker.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,12 +10,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,23 +28,27 @@ import io.deznic.expensetracker.data.ETags
 import io.deznic.expensetracker.ui.theme.CascadiaMono
 import io.deznic.expensetracker.ui.theme.CascadiaMonoItalic
 import io.deznic.expensetracker.ui.theme.ETTypography
+import kotlin.math.exp
 
 @Composable
 fun ExpenseCardComp(
     expenseItem: ETExpense,
-    navigateToDetail: () -> Unit
+    navigateToDetail: (ETExpense) -> Unit
 ) {
+
     Card(
         modifier = Modifier
-            .background(Color.Transparent)
-            .clip(RoundedCornerShape(24.dp)),
-        onClick = { navigateToDetail }
+            .clip(RoundedCornerShape(24.dp))
+            .background(Color.White),
+        colors = CardDefaults.cardColors(
+            containerColor = Color(0xFFFFFFFF)
+        ),
+        onClick = { navigateToDetail(expenseItem) },
     ) {
-        Row (
+        Row(
             modifier = Modifier
-                .clip(RoundedCornerShape(24.dp))
                 .fillMaxWidth()
-                .background(Color.White),
+                .padding(horizontal = 32.dp, vertical = 24.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(

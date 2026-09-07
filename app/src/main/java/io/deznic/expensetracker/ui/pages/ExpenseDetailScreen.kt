@@ -32,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deznic.expensetracker.R
+import io.deznic.expensetracker.data.ETExpense
 import io.deznic.expensetracker.data.ETExpenseItem
 import io.deznic.expensetracker.data.ETags
 import io.deznic.expensetracker.data.dummyETExpenseItem
@@ -42,119 +43,122 @@ import io.deznic.expensetracker.ui.theme.CascadiaMono
 import io.deznic.expensetracker.ui.theme.ETTypography
 
 @Composable
-fun ExpenseDetailScreen() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-    ) {
-        TopBarComp("Expense Detail")
-        Row(
-            modifier = Modifier
-                .background(Color(0xFFF0F0F0))
-                .fillMaxWidth()
-                .padding(horizontal = 32.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.Absolute.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ETTypography.Header("Title")
-                TagComp("temp")
-            }
-            Button(
-                onClick = {},
-                modifier = Modifier
-                    .size(64.dp),
-                shape = RoundedCornerShape(24.dp),
-                contentPadding = PaddingValues(8.dp)
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.pie_chart_2_fill),
-                    contentDescription = "show Receipt"
-                )
-            }
-        }
-
+fun ExpenseDetailScreen(
+    expenseData: ETExpense?
+) {
+    if (expenseData != null) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .weight(1f)
         ) {
-            ETTypography.Title(
-                text ="Vendor",
-                mod = Modifier
+            TopBarComp("Expense Detail")
+            Row(
+                modifier = Modifier
+                    .background(Color(0xFFF0F0F0))
                     .fillMaxWidth()
                     .padding(horizontal = 32.dp, vertical = 16.dp),
-                textAlign = TextAlign.Center
-            )
+                horizontalArrangement = Arrangement.Absolute.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    ETTypography.Header(expenseData.title)
+                    TagComp("temp") // TODO: tags
+                }
+                Button(
+                    onClick = {},
+                    modifier = Modifier
+                        .size(64.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    contentPadding = PaddingValues(8.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.pie_chart_2_fill),
+                        contentDescription = "show Receipt"
+                    )
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .weight(1f)
+            ) {
+                ETTypography.Title(
+                    text = expenseData.vendor,
+                    mod = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp, vertical = 16.dp),
+                    textAlign = TextAlign.Center
+                )
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp, vertical = 16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    ETTypography.Title(expenseData.date)
+                    ETTypography.Title(expenseData.time)
+                }
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .padding()
+                ) {
+                    items(
+                        items = expenseData.itemList,
+                        key = { it.id }
+                    ) { item ->
+                        ExpenseItemComp(item)
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 16.dp),
+                    contentAlignment = Alignment.Center
+
+                ) {
+                    Text(
+                        text = expenseData.total,
+                        fontFamily = CascadiaMono.Family,
+                        fontSize = 24.sp
+                    )
+                }
+            }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 32.dp, vertical = 16.dp),
+                    .padding(32.dp),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                ETTypography.Title("00-00-0000")
-                ETTypography.Title("00:00")
-            }
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .padding()
-            ) {
-                items(
-                    items = dummyETExpenseItem,
-                    key = { it.id }
-                ) { item ->
-                    ExpenseItemComp(item)
-                }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 16.dp),
-                contentAlignment = Alignment.Center
-
-            ) {
-                Text(
-                    text = "Rp 00000",
-                    fontFamily = CascadiaMono.Family,
-                    fontSize = 24.sp
+                Box(
+                    Modifier
+                        .size(80.dp)
+                        .background(Color.Red)
+                )
+                Box(
+                    Modifier
+                        .size(80.dp)
+                        .background(Color.Red)
+                )
+                Box(
+                    Modifier
+                        .size(80.dp)
+                        .background(Color.Red)
                 )
             }
         }
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(32.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Box(
-                Modifier
-                    .size(80.dp)
-                    .background(Color.Red)
-            )
-            Box(
-                Modifier
-                    .size(80.dp)
-                    .background(Color.Red)
-            )
-            Box(
-                Modifier
-                    .size(80.dp)
-                    .background(Color.Red)
-            )
-        }
-
     }
 }
 
 @Preview(showBackground = true, name = "Prototype")
 @Composable
 fun ExpenseDetailScreenPreview() {
-    ExpenseDetailScreen()
+//    ExpenseDetailScreen()
 }

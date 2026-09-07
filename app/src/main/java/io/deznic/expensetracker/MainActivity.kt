@@ -8,8 +8,10 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.ui.NavDisplay
@@ -24,6 +26,15 @@ class MainActivity : ComponentActivity() {
         setContent {
 
             val expenseLists by viewModel.ETExpenseList.collectAsStateWithLifecycle()
+            val currentPageKey = viewModel.backStack.last()
+
+            val focusManager = LocalFocusManager.current
+
+            // 2. Clear focus whenever the top of the stack changes (fixing the double-tap!)
+            LaunchedEffect(currentPageKey) {
+                focusManager.clearFocus()
+            }
+
             Scaffold() { paddingValues ->
                 NavDisplay(
                     backStack = viewModel.backStack,

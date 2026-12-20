@@ -1,8 +1,12 @@
 package io.deznic.expensetracker.viewmodel
 
+import android.util.Log
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavEntry
 import io.deznic.expensetracker.data.ETAppPages
@@ -25,13 +29,38 @@ class ETViewModel : ViewModel() {
     //basic pages functions
     val backStack = mutableStateListOf<ETAppPages>(ETAppPages.Dashboard)
 
-
     fun navigateToExpense() {
         backStack.add(ETAppPages.ExpensesPage)
     }
 
     fun navigateToExpenseDetail(expenseItem : ETExpense) {
-        backStack.add(ETAppPages.ExpenseDetailPage(expenseItem))
+        backStack.add(ETAppPages.ExpenseDetailPage(expenseItem.id))
+    }
+
+    fun updateExpenseDetail(dataId: String, itemId: String, updatedName: String) {
+//        Log.d("expense-debug", "update")
+        _expenseList.update {
+            list -> list.map {
+                parent ->
+                    if (parent.id == dataId) {
+
+                        parent.copy(
+                            itemList = parent.itemList.map {
+                                sub -> if (sub.id == itemId) {
+
+//                                    Log.d("expense-debug", "Previous: " + sub.name)
+//                                    Log.d("expense-debug", "Updated: $updatedName")
+
+                                    sub.copy(name = updatedName)
+
+
+                            }
+                            else sub }
+                        )
+                    }
+                else parent
+            }
+        }
     }
 
     fun navigateBack() {
@@ -41,8 +70,7 @@ class ETViewModel : ViewModel() {
     }
 
     fun appEntries(
-        key: ETAppPages,
-        expenseList: List<ETExpense>,
+        key: ETAppPages
 //        selectedExpense: String
     ): NavEntry<ETAppPages> {
         return when (key) {
@@ -56,6 +84,7 @@ class ETViewModel : ViewModel() {
 
             is ETAppPages.ExpensesPage -> {
                 NavEntry(key) {
+                    val expenseList by ETExpenseList.collectAsStateWithLifecycle()
                     ExpenseScreen(
                         expenseList,
                         navigateToDetail = { expenseItem -> navigateToExpenseDetail(expenseItem) }
@@ -65,9 +94,13 @@ class ETViewModel : ViewModel() {
 
             is ETAppPages.ExpenseDetailPage -> {
                 NavEntry(key) {
+                    val expenseList by ETExpenseList.collectAsStateWithLifecycle()
+                    val currentExpense = expenseList.find {it.id == key.expenseItem}
                     ExpenseDetailScreen(
-                        expenseData = key.expenseItem
+                        expenseData = currentExpense,
+                        onUpdate = { dataId, itemId, updatedName -> updateExpenseDetail(dataId, itemId, updatedName) }
                     )
+
                 }
             }
 
@@ -89,8 +122,6 @@ class ETViewModel : ViewModel() {
     private val _selectedExpense = MutableStateFlow(ETExpense())
 
     val ETSelectedExpense: StateFlow<ETExpense> = _selectedExpense.asStateFlow()
-
-
 
     private fun loadExpenses() {
         _expenseList.value = dummyETExpenseList

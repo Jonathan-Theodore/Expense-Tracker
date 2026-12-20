@@ -28,7 +28,6 @@ fun ExpenseScreen(
     expenseLists: List<ETExpense>,
     navigateToDetail: (ETExpense) -> Unit
 ) {
-
     Column(
         modifier = Modifier
             .fillMaxSize()

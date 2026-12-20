@@ -25,7 +25,6 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
 
-            val expenseLists by viewModel.ETExpenseList.collectAsStateWithLifecycle()
             val currentPageKey = viewModel.backStack.last()
 
             val focusManager = LocalFocusManager.current
@@ -40,8 +39,7 @@ class MainActivity : ComponentActivity() {
                     backStack = viewModel.backStack,
                     modifier = Modifier.padding(paddingValues),
                     entryProvider = {key -> viewModel.appEntries(
-                        key,
-                        expenseLists
+                        key
                     )}
                 )
             }

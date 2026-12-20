@@ -1,5 +1,6 @@
 package io.deznic.expensetracker.ui.pages
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,7 +46,9 @@ import io.deznic.expensetracker.ui.theme.ETTypography
 
 @Composable
 fun ExpenseDetailScreen(
-    expenseData: ETExpense?
+    expenseData: ETExpense?,
+    // TODO: Add one moreshit
+    onUpdate: (String,String,String) -> Unit
 ) {
     if (expenseData != null) {
         Column(
@@ -112,7 +116,8 @@ fun ExpenseDetailScreen(
                         items = expenseData.itemList,
                         key = { it.id }
                     ) { item ->
-                        ExpenseItemComp(item)
+                        ExpenseItemComp(item = item, onUpdate = {  value -> onUpdate(expenseData.id, item.id, value) })
+
                     }
                 }
 

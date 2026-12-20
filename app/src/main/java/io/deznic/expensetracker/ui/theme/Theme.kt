@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -13,14 +14,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 object ETTypography {
+
     @Composable
-    private fun _text(
+    private fun _textField(
         text : String,
         fontSize : TextUnit,
         fontFamily : FontFamily,
@@ -29,9 +33,7 @@ object ETTypography {
         textAlign: TextAlign = TextAlign.Left,
         mod : Modifier = Modifier
     ) {
-        Text(
-            text = text,
-            modifier = mod,
+        TextStyle(
             color = color,
 //            autoSize = TODO(),
             fontSize = fontSize,
@@ -51,46 +53,62 @@ object ETTypography {
         )
     }
 
+    val titleStyle = TextStyle(
+        fontSize = 16.sp,
+        fontFamily = CascadiaMono.Family,
+        fontWeight = FontWeight.Normal
+    )
+    val headerStyle = TextStyle(
+        fontSize = 20.sp,
+        fontFamily = CascadiaMono.Family,
+        fontWeight = FontWeight.Normal
+    )
+
+    val bodyStyle = TextStyle(
+        fontSize = 12.sp,
+        fontFamily = CascadiaMono.Family,
+        fontWeight = FontWeight.Normal
+    )
 
     @Composable
     fun Title(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
-        _text(
-            text,
-            16.sp,
-            CascadiaMono.Family,
+        Text(
+            style = titleStyle,
+            text = text,
             color = color,
-            if (bold) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             textAlign = textAlign,
-            mod = mod
+            modifier = mod
         )
     }
 
     @Composable
     fun Header(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
-        _text(
-            text,
-            20.sp,
-            CascadiaMono.Family,
+        Text(
+            text = text,
+            style = headerStyle,
             color = color,
-            if (bold) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             textAlign = textAlign,
-            mod = mod
+            modifier = mod
         )
     }
 
     @Composable
     fun Body(text: String, bold: Boolean = false, color: Color = Color.Black, textAlign: TextAlign = TextAlign.Left, mod : Modifier = Modifier) {
-        _text(
-            text,
-            12.sp,
-            CascadiaMono.Family,
+        Text(
+            text = text,
+            style = bodyStyle,
             color = color,
-            if (bold) FontWeight.Bold else FontWeight.Normal,
+            fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal,
             textAlign = textAlign,
-            mod = mod
+            modifier = mod
         )
     }
 }
+
+
+
 
 private val DarkColorScheme = darkColorScheme(
     primary = Purple80,

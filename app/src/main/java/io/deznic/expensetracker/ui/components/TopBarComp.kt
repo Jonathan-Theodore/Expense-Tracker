@@ -12,6 +12,11 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.deznic.expensetracker.ui.theme.ETTypography
 
+/**
+ * Shared header bar displaying the current screen title.
+ *
+ * @param pageName Title text centered inside the bar.
+ */
 @Composable
 fun TopBarComp(pageName: String) {
     Box(
@@ -25,6 +30,9 @@ fun TopBarComp(pageName: String) {
     }
 }
 
+/**
+ * Compose preview for [TopBarComp].
+ */
 @Preview(showBackground = true, name = "Prototype")
 @Composable
 fun Preview() {

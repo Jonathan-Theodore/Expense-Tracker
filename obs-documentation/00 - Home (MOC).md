@@ -9,7 +9,7 @@ tags:
   - expensetracker
   - android
   - documentation
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # ExpenseTracker — Codebase Documentation
@@ -20,19 +20,19 @@ updated: 2026-12-19
 > **Navigation:** Jetpack Navigation 3 (`androidx.navigation3`)  
 > **Architecture:** Single-Activity MVVM with Unidirectional Data Flow  
 > **SDK Target:** `minSdk 35` | `compileSdk 37` | `targetSdk 37`  
-> **Status:** Early Prototype / Active Development (in-memory dummy data)
+> **Status:** Early Prototype / Active Development (in-memory sample data)
 
 ---
 
 ## Map of Content (MOC)
 
 ### 1. Architecture & Core Flow
-- [[Architecture Overview]] — High-level MVVM layout, package structure, and `MainActivity` bootstrap
-- [[Navigation & Routing]] — Jetpack Navigation 3 (`NavDisplay`, `NavEntry`, `ETAppPages`) and back stack handling
-- [[State Management & ViewModel]] — `ETViewModel`, `StateFlow` state holders, and `ExpensesManager`
+- [[Architecture Overview]] — MVVM layout, layered package structure, and `MainActivity` bootstrap
+- [[Navigation & Routing]] — Jetpack Navigation 3 (`NavDisplay`, `NavEntry`, `ETAppPages`, `AppNavigation.kt`) and back stack handling
+- [[State Management & ViewModel]] — `ui/viewmodel/ETViewModel`, `StateFlow` state holders, inline item updates, and `domain/ExpensesManager`
 
 ### 2. Data Layer
-- [[Data Models]] — `ETExpense`, `ETExpenseItem`, `ETags`, `ETag`, and dummy seed fixtures
+- [[Data Models]] — `ETExpense`, `ETExpenseItem`, `ETags`, `ETag`, and sample fixtures (`data/model/`, `data/sample/`)
 - [[Tag System]] — Priority-based base tags (Priority 0–4) vs. secondary category tags
 
 ### 3. UI Layer
@@ -40,10 +40,10 @@ updated: 2026-12-19
 - **Screens:**
   - [[DashboardScreen]] — Entry screen with date selector, chart placeholder, monthly total, and navigation actions
   - [[ExpensesScreen]] — Scrollable list of expenses using `LazyColumn` and `ExpenseCardComp`
-  - [[ExpenseDetailScreen]] — Itemized receipt/expense breakdown view
+  - [[ExpenseDetailScreen]] — Itemized receipt view with inline line-item name editing
 - **Components & Styling:**
-  - [[Reusable Components]] — Full catalog of `ui/components/` composables
-  - [[Theme & Typography]] — Variable `CascadiaMono` fonts, `ETTypography`, and Material 3 theme setup
+  - [[Reusable Components]] — Shared `ui/components/` and feature-specific `ui/screens/<feature>/` composables
+  - [[Theme & Typography]] — Bundled `CascadiaMono` variable fonts (`Font.kt`), `ETTypography` (`Type.kt`), color tokens (`Color.kt`), and `ExpenseTrackerTheme` (`Theme.kt`)
 
 ### 4. Build & Maintenance
 - [[Build Setup & Dependencies]] — Gradle Kotlin DSL, version catalog (`libs.versions.toml`), Manifest, and resources
@@ -60,30 +60,40 @@ flowchart TB
         MA["MainActivity\n(ComponentActivity + NavDisplay)"]
     end
 
-    subgraph VM["ViewModel Layer"]
+    subgraph Nav["Navigation Layer"]
+        AN["AppNavigation\n(appEntries)"]
+        AP["ETAppPages\n(NavKey Sealed Interface)"]
+    end
+
+    subgraph VM["UI State (ViewModel)"]
         ETVM["ETViewModel\n- backStack (SnapshotStateList)\n- ETExpenseList (StateFlow)\n- ETSelectedExpense (StateFlow)"]
     end
 
-    subgraph UI["UI Pages (Jetpack Compose)"]
+    subgraph UI["UI Screens (Jetpack Compose)"]
         DS["DashboardScreen"]
         ES["ExpenseScreen"]
         EDS["ExpenseDetailScreen"]
     end
 
-    subgraph Data["Data & Logic"]
-        DT["ETDataType\n(ETExpense, ETExpenseItem, ETag, ETags)"]
-        AP["ETAppPages\n(NavKey Sealed Interface)"]
+    subgraph Domain["Domain Layer"]
         EM["ExpensesManager\n(Placeholder Object)"]
     end
 
-    MA -->|"collectAsStateWithLifecycle()"| ETVM
-    MA -->|"entryProvider -> appEntries()"| ETVM
-    ETVM --> DS
-    ETVM --> ES
-    ETVM --> EDS
-    ETVM --> DT
+    subgraph Data["Data Layer"]
+        DM["data.model\n(Expense, Tag)"]
+        SD["data.sample\n(SampleExpenseData)"]
+    end
+
+    MA -->|"entryProvider -> appEntries(key, viewModel)"| AN
+    AN -->|"collectAsStateWithLifecycle()"| ETVM
+    AN --> DS
+    AN --> ES
+    AN --> EDS
     ETVM --> AP
-    EM -.->|"Planned"| DT
+    ETVM --> DM
+    ETVM --> SD
+    SD --> DM
+    EM -.->|"Planned"| DM
 ```
 
 ---
@@ -93,19 +103,23 @@ flowchart TB
 | Package | File | Purpose | Doc Note |
 |---|---|---|---|
 | `io.deznic.expensetracker` | `MainActivity.kt` | Single activity entry point, `Scaffold`, `NavDisplay`, focus clearing | [[Architecture Overview]] |
-| `...data` | `ETAppPages.kt` | Type-safe `NavKey` destinations | [[Navigation & Routing]] |
-| `...data` | `ETDataType.kt` | Domain models (`ETag`, `ETags`, `ETExpense`, `ETExpenseItem`) & dummy data | [[Data Models]] |
-| `...logic` | `ExpensesManager.kt` | Empty singleton placeholder for future business logic | [[State Management & ViewModel]] |
-| `...viewmodel` | `ETViewModel.kt` | Navigation back stack, entry provider, expense `StateFlow` | [[State Management & ViewModel]] |
-| `...ui.pages` | `DashboardScreen.kt` | Home dashboard view | [[DashboardScreen]] |
-| `...ui.pages` | `ExpensesScreen.kt` | Expenses list screen (`ExpenseScreen`) | [[ExpensesScreen]] |
-| `...ui.pages` | `ExpenseDetailScreen.kt` | Single expense & itemized breakdown screen | [[ExpenseDetailScreen]] |
-| `...ui.components` | `TopBarComp.kt` | Page header bar | [[Reusable Components]] |
-| `...ui.components` | `DateSelectorComp.kt` | Date/month switcher bar | [[Reusable Components]] |
-| `...ui.components` | `DashboardComps.kt` | `DashboardExpenseComp` & `DashboardChartComp` | [[Reusable Components]] |
-| `...ui.components` | `ExpenseCardComp.kt` | Clickable summary card in expense list | [[Reusable Components]] |
-| `...ui.components` | `ExpenseItemComp.kt` | Single line item row in detail view | [[Reusable Components]] |
-| `...ui.components` | `TagComp.kt` | Pill-shaped tag badge | [[Reusable Components]] |
+| `...data.model` | `Expense.kt` | `ETExpense` and `ETExpenseItem` data classes | [[Data Models]] |
+| `...data.model` | `Tag.kt` | `ETag` two-tier enum and `ETags` wrapper | [[Tag System]] |
+| `...data.sample` | `SampleExpenseData.kt` | In-memory sample fixtures (`dummyETExpenseItem`, `dummyETExpenseList`) | [[Data Models]] |
+| `...domain` | `ExpensesManager.kt` | Empty singleton placeholder for future business logic | [[State Management & ViewModel]] |
+| `...navigation` | `ETAppPages.kt` | Type-safe `NavKey` destinations | [[Navigation & Routing]] |
+| `...navigation` | `AppNavigation.kt` | `appEntries(key, viewModel)` route-to-screen mapping | [[Navigation & Routing]] |
+| `...ui.viewmodel` | `ETViewModel.kt` | Navigation back stack, expense `StateFlow`, and item update logic | [[State Management & ViewModel]] |
+| `...ui.components` | `TopBarComp.kt` | Shared page header bar | [[Reusable Components]] |
+| `...ui.components` | `DateSelectorComp.kt` | Shared date/month switcher bar placeholder | [[Reusable Components]] |
+| `...ui.components` | `TagComp.kt` | Shared pill-shaped tag badge | [[Reusable Components]] |
+| `...ui.screens.dashboard` | `DashboardScreen.kt` | Home dashboard view | [[DashboardScreen]] |
+| `...ui.screens.dashboard` | `DashboardComponents.kt` | `DashboardExpenseComp` and `DashboardChartComp` | [[Reusable Components]] |
+| `...ui.screens.expenses` | `ExpensesScreen.kt` | Expenses list screen (`ExpenseScreen`) | [[ExpensesScreen]] |
+| `...ui.screens.expenses` | `ExpenseCardComp.kt` | Clickable summary card in expense list | [[Reusable Components]] |
+| `...ui.screens.expensedetail` | `ExpenseDetailScreen.kt` | Single expense & itemized breakdown screen | [[ExpenseDetailScreen]] |
+| `...ui.screens.expensedetail` | `ExpenseItemComp.kt` | Editable line item row in detail view | [[Reusable Components]] |
 | `...ui.theme` | `Color.kt` | Default Material 3 color palette constants | [[Theme & Typography]] |
-| `...ui.theme` | `Type.kt` | Variable `CascadiaMono` / `CascadiaMonoItalic` fonts & Material `Typography` | [[Theme & Typography]] |
-| `...ui.theme` | `Theme.kt` | `ETTypography` helper object & `ExpenseTrackerTheme` | [[Theme & Typography]] |
+| `...ui.theme` | `Font.kt` | Bundled variable `CascadiaMono` and `CascadiaMonoItalic` fonts | [[Theme & Typography]] |
+| `...ui.theme` | `Type.kt` | `ETTypography` helper object and Material `Typography` | [[Theme & Typography]] |
+| `...ui.theme` | `Theme.kt` | Dark/light color schemes and `ExpenseTrackerTheme` | [[Theme & Typography]] |

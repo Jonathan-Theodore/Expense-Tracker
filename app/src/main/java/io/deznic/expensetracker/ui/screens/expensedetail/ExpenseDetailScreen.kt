@@ -1,16 +1,13 @@
-package io.deznic.expensetracker.ui.pages
+package io.deznic.expensetracker.ui.screens.expensedetail
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -20,34 +17,31 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.deznic.expensetracker.R
-import io.deznic.expensetracker.data.ETExpense
-import io.deznic.expensetracker.data.ETExpenseItem
-import io.deznic.expensetracker.data.ETags
-import io.deznic.expensetracker.data.dummyETExpenseItem
-import io.deznic.expensetracker.ui.components.ExpenseItemComp
+import io.deznic.expensetracker.data.model.ETExpense
 import io.deznic.expensetracker.ui.components.TagComp
 import io.deznic.expensetracker.ui.components.TopBarComp
 import io.deznic.expensetracker.ui.theme.CascadiaMono
 import io.deznic.expensetracker.ui.theme.ETTypography
 
+/**
+ * Displays metadata and editable line items for a single expense.
+ * Renders nothing if [expenseData] is null.
+ *
+ * @param expenseData Expense record to show, or null if not found.
+ * @param onUpdate Callback invoked when a line item name changes: `(expenseId, itemId, updatedName)`.
+ */
 @Composable
 fun ExpenseDetailScreen(
     expenseData: ETExpense?,
-    // TODO: Add one moreshit
     onUpdate: (String,String,String) -> Unit
 ) {
     if (expenseData != null) {
@@ -68,7 +62,8 @@ fun ExpenseDetailScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     ETTypography.Header(expenseData.title)
-                    TagComp("temp") // TODO: tags
+                    // TODO: Render actual tags from expenseData.tags.
+                    TagComp("temp")
                 }
                 Button(
                     onClick = {},
@@ -162,8 +157,10 @@ fun ExpenseDetailScreen(
     }
 }
 
+/**
+ * Placeholder Compose preview for [ExpenseDetailScreen].
+ */
 @Preview(showBackground = true, name = "Prototype")
 @Composable
 fun ExpenseDetailScreenPreview() {
-//    ExpenseDetailScreen()
 }

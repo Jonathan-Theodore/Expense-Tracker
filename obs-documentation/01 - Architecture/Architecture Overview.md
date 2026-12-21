@@ -5,7 +5,7 @@ tags:
   - mvvm
   - compose
   - mainactivity
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Architecture Overview
@@ -16,9 +16,10 @@ updated: 2026-12-19
 
 ExpenseTracker follows a **Single-Activity MVVM (Model–View–ViewModel)** architecture built on **Jetpack Compose** with **Unidirectional Data Flow (UDF)**:
 
-- **Single Activity Host:** `MainActivity` owns the Compose root and delegates all state and navigation entries to `ETViewModel`.
-- **State Hoisting:** Screen composables (`DashboardScreen`, `ExpenseScreen`, `ExpenseDetailScreen`) do **not** receive `ETViewModel` directly. Instead, `ETViewModel.appEntries()` injects plain state (`List<ETExpense>`, `ETExpense`) and event callbacks (`navigateToExpensesHook`, `navigateToDetail`).
-- **Type-Safe Navigation:** Navigation uses **Jetpack Navigation 3** (`NavDisplay` + `NavKey` sealed interface `ETAppPages`) rather than legacy Navigation Compose string routes.
+- **Single Activity Host:** `MainActivity` owns the Compose root and hosts `NavDisplay` inside a Material 3 `Scaffold`.
+- **Decoupled Navigation Mapping:** `navigation/AppNavigation.kt` resolves `ETAppPages` keys to Composable screens via `appEntries(key, viewModel)`, keeping `ETViewModel` free of Composable screen references.
+- **State Hoisting:** Screen composables (`DashboardScreen`, `ExpenseScreen`, `ExpenseDetailScreen`) do **not** receive `ETViewModel` directly. `appEntries()` collects `ETExpenseList` lifecycle-safely and passes plain data plus event callbacks.
+- **Type-Safe Navigation:** Navigation uses **Jetpack Navigation 3** (`NavDisplay` + `NavKey` sealed interface `ETAppPages`) with ID-based detail lookup (`ExpenseDetailPage(val expenseItem: String)`).
 
 ---
 
@@ -28,30 +29,40 @@ All Kotlin source files live under `app/src/main/java/io/deznic/expensetracker/`
 
 ```text
 io.deznic.expensetracker/
-├── MainActivity.kt              # Single Activity, edge-to-edge, NavDisplay host
+├── MainActivity.kt                        # Single Activity, edge-to-edge, NavDisplay host
 ├── data/
-│   ├── ETAppPages.kt            # Navigation 3 NavKey sealed routes
-│   └── ETDataType.kt            # Domain data classes, ETag enum, dummy seed data
-├── logic/
-│   └── ExpensesManager.kt       # Singleton stub for future business/storage logic
-├── viewmodel/
-│   └── ETViewModel.kt           # Holds backStack, NavEntry provider, expense StateFlows
+│   ├── model/
+│   │   ├── Expense.kt                     # ETExpense & ETExpenseItem models
+│   │   └── Tag.kt                         # ETag enum & ETags wrapper
+│   └── sample/
+│       └── SampleExpenseData.kt           # In-memory sample fixtures
+├── domain/
+│   └── ExpensesManager.kt                 # Placeholder singleton for business logic
+├── navigation/
+│   ├── ETAppPages.kt                      # Navigation 3 NavKey destinations
+│   └── AppNavigation.kt                   # appEntries() route-to-screen mapping
 └── ui/
-    ├── pages/
-    │   ├── DashboardScreen.kt
-    │   ├── ExpensesScreen.kt
-    │   └── ExpenseDetailScreen.kt
-    ├── components/
-    │   ├── DashboardComps.kt
+    ├── components/                        # Shared components across screens
     │   ├── DateSelectorComp.kt
-    │   ├── ExpenseCardComp.kt
-    │   ├── ExpenseItemComp.kt
     │   ├── TagComp.kt
     │   └── TopBarComp.kt
-    └── theme/
-        ├── Color.kt
-        ├── Theme.kt
-        └── Type.kt
+    ├── screens/                           # Feature-grouped screens & local components
+    │   ├── dashboard/
+    │   │   ├── DashboardComponents.kt
+    │   │   └── DashboardScreen.kt
+    │   ├── expensedetail/
+    │   │   ├── ExpenseDetailScreen.kt
+    │   │   └── ExpenseItemComp.kt
+    │   └── expenses/
+    │       ├── ExpenseCardComp.kt
+    │       └── ExpensesScreen.kt
+    ├── theme/
+    │   ├── Color.kt
+    │   ├── Font.kt
+    │   ├── Theme.kt
+    │   └── Type.kt
+    └── viewmodel/
+        └── ETViewModel.kt                 # Back stack, expense StateFlows, item updates
 ```
 
 > [!warning] Package vs. Namespace / Application ID Mismatch
@@ -67,15 +78,11 @@ io.deznic.expensetracker/
 
 **File:** `app/src/main/java/io/deznic/expensetracker/MainActivity.kt`
 
-`MainActivity` extends `ComponentActivity` and performs four responsibilities inside `onCreate`:
+`MainActivity` extends `ComponentActivity` and performs three main tasks inside `onCreate`:
 
 1. **ViewModel Initialization:** Instantiates `ETViewModel` via `by viewModels()` (scoped to the Activity lifecycle).
-2. **Edge-to-Edge Display:** Calls `enableEdgeToEdge()` so content extends behind system bars; inner padding is respected through Material 3 `Scaffold { paddingValues -> ... }`.
-3. **State Observation & Focus Management:**
-   - Collects `viewModel.ETExpenseList` using `collectAsStateWithLifecycle()`.
-   - Reads `currentPageKey = viewModel.backStack.last()`.
-   - Runs a `LaunchedEffect(currentPageKey)` that calls `focusManager.clearFocus()` whenever the active destination changes (preventing focus/double-tap issues across navigation transitions).
-4. **Navigation Host:** Renders `NavDisplay` inside `Scaffold`, passing `viewModel.backStack` and delegating route resolution to `viewModel.appEntries(key, expenseLists)`.
+2. **Edge-to-Edge Display & Focus Management:** Calls `enableEdgeToEdge()`, reads `currentPageKey = viewModel.backStack.last()`, and clears focus in `LaunchedEffect(currentPageKey)` whenever the active destination changes (preventing lingering focus from swallowing the first tap on the new screen).
+3. **Navigation Host:** Renders `NavDisplay` inside Material 3 `Scaffold`, delegating route resolution to `appEntries(key, viewModel)`.
 
 ```kotlin
 Scaffold() { paddingValues ->
@@ -83,7 +90,7 @@ Scaffold() { paddingValues ->
         backStack = viewModel.backStack,
         modifier = Modifier.padding(paddingValues),
         entryProvider = { key ->
-            viewModel.appEntries(key, expenseLists)
+            appEntries(key, viewModel)
         }
     )
 }
@@ -100,23 +107,29 @@ Scaffold() { paddingValues ->
 sequenceDiagram
     actor User
     participant UI as Compose Screen
+    participant Nav as AppNavigation (appEntries)
     participant MA as MainActivity (NavDisplay)
     participant VM as ETViewModel
-    participant Data as ETDataType (Dummy Data)
+    participant Data as SampleExpenseData
 
     VM->>Data: init { loadExpenses() }
     Data-->>VM: dummyETExpenseList
-    MA->>VM: collectAsStateWithLifecycle(ETExpenseList)
-    VM-->>MA: List<ETExpense>
-    MA->>VM: appEntries(currentKey, expenseLists)
-    VM-->>UI: Render Screen + Callbacks
+    MA->>Nav: appEntries(currentKey, viewModel)
+    Nav->>VM: collectAsStateWithLifecycle(ETExpenseList)
+    VM-->>Nav: List<ETExpense>
+    Nav-->>UI: Render Screen + Callbacks
 
     User->>UI: Tap Expense Card
-    UI->>VM: navigateToDetail(expenseItem)
-    VM->>VM: backStack.add(ExpenseDetailPage(expenseItem))
+    UI->>VM: navigateToExpenseDetail(expenseItem)
+    VM->>VM: backStack.add(ExpenseDetailPage(expenseItem.id))
     MA->>MA: LaunchedEffect(currentPageKey) -> clearFocus()
-    MA->>VM: appEntries(ExpenseDetailPage, expenseLists)
-    VM-->>UI: Render ExpenseDetailScreen(expenseItem)
+    MA->>Nav: appEntries(ExpenseDetailPage, viewModel)
+    Nav->>Nav: expenseList.find { it.id == key.expenseItem }
+    Nav-->>UI: Render ExpenseDetailScreen(currentExpense, onUpdate)
+
+    User->>UI: Edit line item name (TextField)
+    UI->>VM: updateExpenseDetail(dataId, itemId, updatedName)
+    VM->>VM: _expenseList.update { ... }
 ```
 
 ---

@@ -1,24 +1,16 @@
-package io.deznic.expensetracker.ui.components
+package io.deznic.expensetracker.ui.screens.expensedetail
 
-import android.nfc.Tag
-import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,13 +18,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import io.deznic.expensetracker.data.ETExpenseItem
-import io.deznic.expensetracker.data.ETags
-import io.deznic.expensetracker.ui.pages.ExpenseDetailScreen
+import io.deznic.expensetracker.data.model.ETExpenseItem
+import io.deznic.expensetracker.data.model.ETags
+import io.deznic.expensetracker.ui.components.TagComp
 import io.deznic.expensetracker.ui.theme.ETTypography
 import kotlinx.coroutines.flow.drop
-import java.util.UUID
 
+/**
+ * Displays a single editable line item row inside [ExpenseDetailScreen].
+ *
+ * @param item Line item data to display.
+ * @param padding Outer padding applied around the row.
+ * @param onUpdate Callback fired when the user edits the item name text field.
+ */
 @Composable
 fun ExpenseItemComp(
     item: ETExpenseItem,
@@ -55,7 +53,8 @@ fun ExpenseItemComp(
 
             LaunchedEffect(textFieldState) {
                 snapshotFlow { textFieldState.text.toString() }
-                    .drop(1) // don't fire onUpdate for the initial value
+                    // Skip the initial emission so onUpdate only runs on user edits.
+                    .drop(1)
                     .collect { updatedText ->
                         onUpdate(updatedText)
                     }
@@ -88,6 +87,9 @@ fun ExpenseItemComp(
     }
 }
 
+/**
+ * Compose preview for [ExpenseItemComp].
+ */
 @Preview(showBackground = true, name = "Prototype")
 @Composable
 fun temp() {

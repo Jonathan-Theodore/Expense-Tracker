@@ -6,18 +6,19 @@ tags:
   - ui
   - compose
   - moc
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # UI Layer Overview
 
 ← Back to [[00 - Home (MOC)]]
 
-The entire UI is written in **Jetpack Compose** with **Material 3** (`androidx.compose.material3`), organized into three subpackages under `io.deznic.expensetracker.ui`:
+The UI layer is written in **Jetpack Compose** with **Material 3** (`androidx.compose.material3`), organized into four subpackages under `io.deznic.expensetracker.ui`:
 
-1. **`ui.pages`** — Full-screen destinations rendered by `NavDisplay`.
-2. **`ui.components`** — Reusable UI building blocks shared across pages.
-3. **`ui.theme`** — Color palette, variable `CascadiaMono` typography, and `ExpenseTrackerTheme`.
+1. **`ui.screens`** — Feature-grouped destinations (`dashboard`, `expenses`, `expensedetail`) with co-located feature components.
+2. **`ui.components`** — Shared UI building blocks reused across multiple screens (`TopBarComp`, `DateSelectorComp`, `TagComp`).
+3. **`ui.theme`** — Color palette (`Color.kt`), bundled `CascadiaMono` fonts (`Font.kt`), typography helpers (`Type.kt`), and `ExpenseTrackerTheme` (`Theme.kt`).
+4. **`ui.viewmodel`** — `ETViewModel` state holder for the back stack and expense data.
 
 ---
 
@@ -25,9 +26,9 @@ The entire UI is written in **Jetpack Compose** with **Material 3** (`androidx.c
 
 | Screen Note | Composable Name | Route Key (`ETAppPages`) | Purpose |
 |---|---|---|---|
-| [[DashboardScreen]] | `DashboardScreen` | `ETAppPages.Dashboard` | Overview dashboard with date selector, chart, monthly total, and nav buttons |
+| [[DashboardScreen]] | `DashboardScreen` | `ETAppPages.Dashboard` | Overview dashboard with date selector, chart placeholder, monthly total, and nav buttons |
 | [[ExpensesScreen]] | `ExpenseScreen` | `ETAppPages.ExpensesPage` | Vertical scrolling list of expense summary cards |
-| [[ExpenseDetailScreen]] | `ExpenseDetailScreen` | `ETAppPages.ExpenseDetailPage` | Detailed view of a single expense and its line items |
+| [[ExpenseDetailScreen]] | `ExpenseDetailScreen` | `ETAppPages.ExpenseDetailPage` | Detailed view of a single expense with editable line-item names |
 
 ---
 
@@ -35,23 +36,26 @@ The entire UI is written in **Jetpack Compose** with **Material 3** (`androidx.c
 
 ```mermaid
 flowchart TD
-    subgraph Screens
-        DS["DashboardScreen"]
-        ES["ExpenseScreen"]
-        EDS["ExpenseDetailScreen"]
+    subgraph Screens["Screens (ui.screens.*)"]
+        DS["dashboard/DashboardScreen"]
+        ES["expenses/ExpenseScreen"]
+        EDS["expensedetail/ExpenseDetailScreen"]
     end
 
-    subgraph Components
+    subgraph Shared["Shared Components (ui.components)"]
         TB["TopBarComp"]
         DT["DateSelectorComp"]
-        DC["DashboardChartComp"]
-        DE["DashboardExpenseComp"]
-        EC["ExpenseCardComp"]
-        EI["ExpenseItemComp"]
         TG["TagComp"]
     end
 
-    subgraph Theme
+    subgraph Feature["Feature Components (ui.screens.*)"]
+        DC["dashboard/DashboardChartComp"]
+        DE["dashboard/DashboardExpenseComp"]
+        EC["expenses/ExpenseCardComp"]
+        EI["expensedetail/ExpenseItemComp"]
+    end
+
+    subgraph Theme["Theme (ui.theme)"]
         TY["ETTypography\n(Header / Title / Body)"]
         CM["CascadiaMono &\nCascadiaMonoItalic"]
     end

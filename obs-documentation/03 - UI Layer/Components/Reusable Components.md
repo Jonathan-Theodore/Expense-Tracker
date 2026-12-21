@@ -4,32 +4,34 @@ tags:
   - ui
   - components
   - compose
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
-# Reusable UI Components
+# UI Components
 
 ← Back to [[UI Overview]] | [[00 - Home (MOC)]]
 
-All reusable components live under `app/src/main/java/io/deznic/expensetracker/ui/components/`.
+Components are split into **shared components** (`ui/components/`) used across multiple screens and **feature-specific components** co-located inside `ui/screens/<feature>/`.
 
 ---
 
 ## Component Catalog Summary
 
-| Composable | File | Used In | Status |
-|---|---|---|---|
-| `TopBarComp` | `TopBarComp.kt` | [[DashboardScreen]], [[ExpensesScreen]], [[ExpenseDetailScreen]] | Basic UI complete |
-| `DateSelectorComp` | `DateSelectorComp.kt` | [[DashboardScreen]], [[ExpensesScreen]] | Static placeholder |
-| `DashboardExpenseComp` | `DashboardComps.kt` | [[DashboardScreen]] | Static placeholder |
-| `DashboardChartComp` | `DashboardComps.kt` | [[DashboardScreen]] | Static placeholder |
-| `ExpenseCardComp` | `ExpenseCardComp.kt` | [[ExpensesScreen]] | Interactive (navigates to detail); tags stubbed |
-| `ExpenseItemComp` | `ExpenseItemComp.kt` | [[ExpenseDetailScreen]] | Displays `name`/`total`; tag stubbed |
-| `TagComp` | `TagComp.kt` | `ExpenseCardComp`, `ExpenseItemComp`, [[ExpenseDetailScreen]] | Single-string pill badge |
+| Composable | Location | Scope | Used In | Status |
+|---|---|---|---|---|
+| `TopBarComp` | `ui/components/TopBarComp.kt` | Shared | [[DashboardScreen]], [[ExpensesScreen]], [[ExpenseDetailScreen]] | Basic UI complete |
+| `DateSelectorComp` | `ui/components/DateSelectorComp.kt` | Shared | [[DashboardScreen]], [[ExpensesScreen]] | Static placeholder |
+| `TagComp` | `ui/components/TagComp.kt` | Shared | `ExpenseCardComp`, `ExpenseItemComp`, [[ExpenseDetailScreen]] | Single-string pill badge |
+| `DashboardExpenseComp` | `ui/screens/dashboard/DashboardComponents.kt` | Feature | [[DashboardScreen]] | Static placeholder |
+| `DashboardChartComp` | `ui/screens/dashboard/DashboardComponents.kt` | Feature | [[DashboardScreen]] | Static placeholder |
+| `ExpenseCardComp` | `ui/screens/expenses/ExpenseCardComp.kt` | Feature | [[ExpensesScreen]] | Interactive (navigates to detail); tags stubbed |
+| `ExpenseItemComp` | `ui/screens/expensedetail/ExpenseItemComp.kt` | Feature | [[ExpenseDetailScreen]] | Editable `name` via `TextField`; tag stubbed |
 
 ---
 
-## 1. `TopBarComp`
+## Shared Components (`ui/components/`)
+
+### 1. `TopBarComp`
 **File:** `ui/components/TopBarComp.kt`
 
 ```kotlin
@@ -43,7 +45,7 @@ fun TopBarComp(pageName: String)
 
 ---
 
-## 2. `DateSelectorComp`
+### 2. `DateSelectorComp`
 **File:** `ui/components/DateSelectorComp.kt`
 
 ```kotlin
@@ -59,24 +61,42 @@ fun DateSelectorComp()
 
 ---
 
-## 3. `DashboardComps` (`DashboardExpenseComp` & `DashboardChartComp`)
-**File:** `ui/components/DashboardComps.kt`
+### 3. `TagComp`
+**File:** `ui/components/TagComp.kt`
 
-### `DashboardExpenseComp()`
+```kotlin
+@OptIn(ExperimentalTextApi::class)
+@Composable
+fun TagComp(tag: String)
+```
+
+- Renders a pill-shaped badge (`RoundedCornerShape(128.dp)`, `Color.LightGray` background, `horizontal = 6.dp, vertical = 2.dp` padding).
+- Text uses `CascadiaMono.weight(350)` at `8.sp`.
+- Includes working `@Preview fun ProtoPreview()`.
+- See [[Tag System]] for planned upgrades to support `ETag`/`ETags`.
+
+---
+
+## Feature-Specific Components (`ui/screens/<feature>/`)
+
+### 4. `DashboardComponents` (`DashboardExpenseComp` & `DashboardChartComp`)
+**File:** `ui/screens/dashboard/DashboardComponents.kt`
+
+#### `DashboardExpenseComp()`
 - Full-width `Column` (`padding(32.dp)`) displaying:
   - Label: `"This Month Expense"` (`16.sp`, `CascadiaMono.Family`)
   - Amount: `"Rp 000000000"` (`36.sp`, `CascadiaMono.Family`)
 
-### `DashboardChartComp()`
+#### `DashboardChartComp()`
 - Centered `Column` (`padding(vertical = 32.dp)`, `spacedBy(16.dp)`) displaying:
   - `Icon` loaded from `R.drawable.pie_chart_2_fill` (`80.dp`, `contentDescription = "very cool chart"`)
   - `ETTypography.Body("Expense Chart")`
-  - Full-width `24.dp` tall `Color.Gray` bar placeholder (likely intended for a legend or stacked proportion bar).
+  - Full-width `24.dp` tall `Color.Gray` bar placeholder (intended for a legend or proportion bar).
 
 ---
 
-## 4. `ExpenseCardComp`
-**File:** `ui/components/ExpenseCardComp.kt`
+### 5. `ExpenseCardComp`
+**File:** `ui/screens/expenses/ExpenseCardComp.kt`
 
 ```kotlin
 @Composable
@@ -92,43 +112,26 @@ fun ExpenseCardComp(
   - **Left `Column`** (`spacedBy(4.dp)`):
     - `ETTypography.Title(expenseItem.title)`
     - Date `Text(expenseItem.date)` styled in `CascadiaMonoItalic.weight(350)` at `10.sp`
-    - `TagComp("expenseItem.Tags")` *(inline `TODO`: should accept `ETags` list and render multiple tags)*
+    - `TagComp("expenseItem.Tags")` *(`TODO`: render all tags from `expenseItem.tags`)*
   - **Right `Text`:** `expenseItem.total` in `CascadiaMono.Family` at `20.sp`.
 
 ---
 
-## 5. `ExpenseItemComp`
-**File:** `ui/components/ExpenseItemComp.kt`
+### 6. `ExpenseItemComp`
+**File:** `ui/screens/expensedetail/ExpenseItemComp.kt`
 
 ```kotlin
 @Composable
 fun ExpenseItemComp(
     item: ETExpenseItem,
-    padding: PaddingValues = PaddingValues(horizontal = 32.dp, vertical = 16.dp)
+    padding: PaddingValues = PaddingValues(horizontal = 32.dp, vertical = 16.dp),
+    onUpdate: (String) -> Unit
 )
 ```
 
 - Three-column equal-weight (`Modifier.weight(1f)` each) `Row` inside [[ExpenseDetailScreen]]:
-  1. **Left (`CenterStart`):** `ETTypography.Body(item.name)`
+  1. **Left (`CenterStart`):** Editable Material 3 `TextField` backed by `rememberTextFieldState(initialText = item.name)`. A `LaunchedEffect` observes `snapshotFlow { textFieldState.text.toString() }.drop(1)` so `onUpdate` only fires on user edits (skipping the initial emission).
   2. **Center (`Center`):** `ETTypography.Body(item.total, textAlign = TextAlign.Center)`
   3. **Right (`CenterEnd`):** `TagComp("Leisure")` *(hardcoded placeholder instead of `item.categories`)*
+- Styled with `ETTypography.bodyStyle` and prototype red focus colors (`focusedIndicatorColor = Color.Red`, `focusedLabelColor = Color.Red`, `focusedContainerColor = Color.White`).
 - Includes working `@Preview fun temp()`.
-
-> [!note] Unused Imports in `ExpenseItemComp.kt`
-> Contains an accidental `import android.nfc.Tag` along with unused `LazyVerticalGrid`, `GridCells`, `fillMaxSize`, and `ExpenseDetailScreen` imports.
-
----
-
-## 6. `TagComp`
-**File:** `ui/components/TagComp.kt`
-
-```kotlin
-@OptIn(ExperimentalTextApi::class)
-@Composable
-fun TagComp(tag: String)
-```
-
-- Renders a pill-shaped badge (`RoundedCornerShape(128.dp)`, `Color.LightGray` background, `horizontal = 6.dp, vertical = 2.dp` padding).
-- Text uses `CascadiaMono.weight(350)` at `8.sp`.
-- Includes working `@Preview fun ProtoPreview()`.
-- See [[Tag System]] for planned upgrades to support `ETag`/`ETags`.

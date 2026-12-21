@@ -13,7 +13,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.deznic.expensetracker.ui.theme.ETTypography
 
-
+/**
+ * Placeholder month selector bar with colored boxes standing in for previous/next controls.
+ */
 @Composable
 fun DateSelectorComp() {
     Row(

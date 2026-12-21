@@ -6,14 +6,15 @@ tags:
   - ui
   - screen
   - expenses
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # ExpensesScreen (`ExpenseScreen`)
 
 ← Back to [[UI Overview]] | [[00 - Home (MOC)]]
 
-**Source File:** `app/src/main/java/io/deznic/expensetracker/ui/pages/ExpensesScreen.kt`  
+**Source File:** `app/src/main/java/io/deznic/expensetracker/ui/screens/expenses/ExpensesScreen.kt`  
+**Co-located Components:** `app/src/main/java/io/deznic/expensetracker/ui/screens/expenses/ExpenseCardComp.kt`  
 **Route Key:** `ETAppPages.ExpensesPage`
 
 > [!note] File vs. Composable Naming
@@ -33,7 +34,7 @@ fun ExpenseScreen(
 
 | Parameter | Type | Description |
 |---|---|---|
-| `expenseLists` | `List<ETExpense>` | Reactive list of expenses hoisted from `ETViewModel.ETExpenseList` |
+| `expenseLists` | `List<ETExpense>` | Reactive list of expenses hoisted from `ETViewModel.ETExpenseList` via `AppNavigation.kt` |
 | `navigateToDetail` | `(ETExpense) -> Unit` | Callback fired when a user taps an expense card; wired to `ETViewModel.navigateToExpenseDetail(item)` |
 
 ---
@@ -77,9 +78,8 @@ fun ExpenseScreen(
 ## Observations & TODOs
 
 - Root `Column` has a debug/prototype `.background(Color.Yellow)` to contrast against white `ExpenseCardComp` cards.
-- Unused imports (`detectTapGestures`, `LaunchedEffect`, `pointerInput`, `LocalFocusManager`, `ETag`, `ETags`) remain from earlier focus-handling experiments (focus clearing was moved to `MainActivity.kt`).
 - `DateSelectorComp()` is visual-only; selecting a month does not yet filter `expenseLists`.
-- `@Preview fun ExpensePreview()` is commented out.
+- `@Preview fun ExpensePreview()` is currently empty.
 
 ---
 

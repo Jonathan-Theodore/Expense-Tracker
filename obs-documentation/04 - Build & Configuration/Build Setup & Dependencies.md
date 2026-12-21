@@ -5,7 +5,7 @@ tags:
   - gradle
   - dependencies
   - configuration
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Build Setup & Dependencies
@@ -48,7 +48,7 @@ updated: 2026-12-19
 | `androidx.lifecycle:lifecycle-runtime-ktx` | `2.6.1` | Lifecycle & `collectAsStateWithLifecycle()` |
 | `androidx.navigation3:navigation3-runtime` | `1.1.7` | Navigation 3 `NavKey`, `NavEntry` |
 | `androidx.navigation3:navigation3-ui` | `1.1.7` | Navigation 3 `NavDisplay` |
-| `androidx.compose.ui:ui-text-google-fonts` | `1.12.0` | Google Fonts provider *(currently commented out in `Type.kt` in favor of bundled TTFs)* |
+| `androidx.compose.ui:ui-text-google-fonts` | `1.12.0` | Google Fonts provider *(unused; bundled TTFs are configured in `ui/theme/Font.kt`)* |
 
 ### Testing & Debug Dependencies
 - **Unit tests:** `junit:4.13.2` (`ExampleUnitTest.kt`)

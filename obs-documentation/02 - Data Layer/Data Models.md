@@ -4,16 +4,19 @@ tags:
   - data
   - models
   - schema
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Data Models
 
 ← Back to [[00 - Home (MOC)]] | Related: [[Tag System]], [[State Management & ViewModel]]
 
-**Source File:** `app/src/main/java/io/deznic/expensetracker/data/ETDataType.kt`
+**Source Files:**
+- `app/src/main/java/io/deznic/expensetracker/data/model/Expense.kt` (`ETExpense`, `ETExpenseItem`)
+- `app/src/main/java/io/deznic/expensetracker/data/model/Tag.kt` (`ETag`, `ETags`)
+- `app/src/main/java/io/deznic/expensetracker/data/sample/SampleExpenseData.kt` (`dummyETExpenseItem`, `dummyETExpenseList`)
 
-All core domain models for ExpenseTracker are defined in `ETDataType.kt` using an `ET` (ExpenseTracker) naming prefix.
+All core domain models use an `ET` (ExpenseTracker) naming prefix.
 
 ---
 
@@ -73,6 +76,7 @@ classDiagram
 ## Model Specifications
 
 ### `ETExpense`
+**File:** `data/model/Expense.kt`  
 Represents a single expense record or receipt (e.g., a shopping trip or bill payment).
 
 | Field | Type | Default Value | Description |
@@ -84,11 +88,12 @@ Represents a single expense record or receipt (e.g., a shopping trip or bill pay
 | `tags` | `ETags` | `ETags()` (`[ETag.NONE]`) | Assigned priority & category tags |
 | `total` | `String` | `"Rp 00000"` | Total expense amount (Indonesian Rupiah format) |
 | `itemList` | `List<ETExpenseItem>` | `dummyETExpenseItem` | Itemized breakdown of line items |
-| `id` | `String` | `UUID.randomUUID().toString()` | Unique identifier (used as `LazyColumn` key) |
+| `id` | `String` | `UUID.randomUUID().toString()` | Unique identifier (used as route lookup ID & `LazyColumn` key) |
 
 ---
 
 ### `ETExpenseItem`
+**File:** `data/model/Expense.kt`  
 Represents an individual line item inside an `ETExpense`.
 
 | Field | Type | Default Value | Description |
@@ -96,11 +101,12 @@ Represents an individual line item inside an `ETExpense`.
 | `name` | `String` | *(required)* | Name of the purchased item |
 | `total` | `String` | *(required)* | Line item cost/subtotal |
 | `categories` | `ETags` | *(required)* | Category/priority tags for this item |
-| `id` | `String` | `UUID.randomUUID().toString()` | Unique identifier (used as `LazyColumn` key in [[ExpenseDetailScreen]]) |
+| `id` | `String` | `UUID.randomUUID().toString()` | Unique identifier (used for updates & `LazyColumn` key in [[ExpenseDetailScreen]]) |
 
 ---
 
 ### `ETags`
+**File:** `data/model/Tag.kt`  
 Wrapper class around a `List<ETag>`:
 
 ```kotlin
@@ -116,15 +122,17 @@ See [[Tag System]] for the complete breakdown of the `ETag` enum.
 
 ---
 
-## Dummy Seed Data
+## Sample Seed Data (`SampleExpenseData.kt`)
 
-`ETDataType.kt` provides two top-level test fixtures currently used by [[State Management & ViewModel|ETViewModel]]:
+**File:** `data/sample/SampleExpenseData.kt`
+
+Provides two top-level fixtures currently used by `ETExpense` defaults and [[State Management & ViewModel|ETViewModel]]:
 
 1. **`dummyETExpenseItem`**: A default 3-item list (`"buying thing"`, `"item 2"`, `"item 3"`).
 2. **`dummyETExpenseList`**: A list of 3 `ETExpense` records (`"buying thing"`, `"buying thing2"`, `"buying thing4"`), each with 3 sub-items and tags `[ETag.CONSUMABLES, ETag.UTILITY]`.
 
 > [!bug] Positional Constructor Bug in `dummyETExpenseList`
-> In `ETDataType.kt` (lines 48–81), `dummyETExpenseList` passes `"00-00-0000"` as the **second** positional argument:
+> In `SampleExpenseData.kt`, `dummyETExpenseList` passes `"00-00-0000"` as the **second** positional argument:
 > ```kotlin
 > ETExpense(
 >     "buying thing",   // title
@@ -136,7 +144,7 @@ See [[Tag System]] for the complete breakdown of the `ETag` enum.
 > ```
 > Because `vendor` is the 2nd parameter of `ETExpense` and `date` is the 3rd, `vendor` ends up displaying `"00-00-0000"` in [[ExpenseDetailScreen]], while `date` silently uses its default `"00-00-0000"`.
 >
-> Additionally, some dummy `total` strings contain non-numeric characters (`"1w3123"`, `"020e31"`, `"faw13"`).
+> Additionally, some sample `total` strings contain non-numeric characters (`"1w3123"`, `"020e31"`, `"faw13"`).
 
 > [!warning] Monetary & Temporal Types Stored as `String`
 > `total`, `date`, and `time` are currently `String`. Before implementing sum calculations, charts, or month filtering, consider migrating to:

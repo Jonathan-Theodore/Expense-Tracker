@@ -4,7 +4,7 @@ tags:
   - architecture
   - navigation3
   - routing
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # Navigation & Routing
@@ -20,13 +20,13 @@ Unlike Navigation 2, Navigation 3 lets the app **own the back stack directly** a
 
 ## Route Definitions (`ETAppPages`)
 
-**File:** `app/src/main/java/io/deznic/expensetracker/data/ETAppPages.kt`
+**File:** `app/src/main/java/io/deznic/expensetracker/navigation/ETAppPages.kt`
 
 ```kotlin
 sealed interface ETAppPages : NavKey {
     object Dashboard : ETAppPages
     object ExpensesPage : ETAppPages
-    data class ExpenseDetailPage(val expenseItem: ETExpense) : ETAppPages
+    data class ExpenseDetailPage(val expenseItem: String) : ETAppPages
 }
 ```
 
@@ -34,10 +34,10 @@ sealed interface ETAppPages : NavKey {
 |---|---|---|---|
 | `ETAppPages.Dashboard` | `object` | None | [[DashboardScreen]] |
 | `ETAppPages.ExpensesPage` | `object` | None | [[ExpensesScreen]] (`ExpenseScreen`) |
-| `ETAppPages.ExpenseDetailPage` | `data class` | `expenseItem: ETExpense` | [[ExpenseDetailScreen]] |
+| `ETAppPages.ExpenseDetailPage` | `data class` | `expenseItem: String` (expense ID) | [[ExpenseDetailScreen]] |
 
-> [!tip] Navigation 3 Argument Passing
-> Notice that `ExpenseDetailPage` passes the entire `ETExpense` object directly inside the `NavKey`. If process-death state restoration (`rememberNavBackStack` with Kotlinx Serialization) is added later, passing only an `expenseId: String` (or making `ETExpense` `@Serializable`) will be preferable.
+> [!tip] ID-Based Route Payload
+> `ExpenseDetailPage` passes only the expense ID (`String`) rather than the full `ETExpense` object. `AppNavigation.kt` looks up the latest `ETExpense` from `ETExpenseList`, so edits made on [[ExpenseDetailScreen]] stay reactive and in sync with the source of truth.
 
 ---
 
@@ -47,7 +47,7 @@ sealed interface ETAppPages : NavKey {
 flowchart LR
     D["ETAppPages.Dashboard\n(Start Destination)"]
     E["ETAppPages.ExpensesPage"]
-    ED["ETAppPages.ExpenseDetailPage\n(expenseItem: ETExpense)"]
+    ED["ETAppPages.ExpenseDetailPage\n(expenseItem: String ID)"]
 
     D -->|"Red Button\nnavigateToExpense()"| E
     E -->|"Tap ExpenseCardComp\nnavigateToExpenseDetail(item)"| ED
@@ -57,47 +57,49 @@ flowchart LR
 
 ---
 
-## Back Stack & Entry Provider (`ETViewModel`)
+## Back Stack & Entry Provider
 
-**File:** `app/src/main/java/io/deznic/expensetracker/viewmodel/ETViewModel.kt`
+### Back Stack & Actions (`ui/viewmodel/ETViewModel.kt`)
 
-The back stack is initialized with `Dashboard` as the root destination:
+**File:** `app/src/main/java/io/deznic/expensetracker/ui/viewmodel/ETViewModel.kt`
+
+The back stack starts with `Dashboard` as the root destination:
 
 ```kotlin
 val backStack = mutableStateListOf<ETAppPages>(ETAppPages.Dashboard)
 ```
 
-### Navigation Actions
-
 | Function | Behavior | Used By |
 |---|---|---|
 | `navigateToExpense()` | Appends `ETAppPages.ExpensesPage` to `backStack` | `DashboardScreen` (via `navigateToExpensesHook`) |
-| `navigateToExpenseDetail(expenseItem: ETExpense)` | Appends `ETAppPages.ExpenseDetailPage(expenseItem)` to `backStack` | `ExpenseScreen` → `ExpenseCardComp` (via `navigateToDetail`) |
+| `navigateToExpenseDetail(expenseItem: ETExpense)` | Appends `ETAppPages.ExpenseDetailPage(expenseItem.id)` to `backStack` | `ExpenseScreen` → `ExpenseCardComp` (via `navigateToDetail`) |
 | `navigateBack()` | Calls `backStack.removeLast()` if `backStack.size > 1` | Currently unused (system back is handled by `NavDisplay`) |
 
-### `appEntries()` Resolution
+### `appEntries()` Mapping (`navigation/AppNavigation.kt`)
 
-`ETViewModel.appEntries(key: ETAppPages, expenseList: List<ETExpense>): NavEntry<ETAppPages>` maps each `NavKey` to a `NavEntry`:
-- `Dashboard` → `DashboardScreen(navigateToExpensesHook = { navigateToExpense() })`
-- `ExpensesPage` → `ExpenseScreen(expenseList, navigateToDetail = { navigateToExpenseDetail(it) })`
-- `ExpenseDetailPage` → `ExpenseDetailScreen(expenseData = key.expenseItem)`
-- `else` fallback → `DashboardScreen(...)` (defensive branch; `ETAppPages` is sealed so `when` is already exhaustive).
+**File:** `app/src/main/java/io/deznic/expensetracker/navigation/AppNavigation.kt`
+
+`appEntries(key: ETAppPages, viewModel: ETViewModel): NavEntry<ETAppPages>` maps each `NavKey` to a `NavEntry`:
+- `Dashboard` → `DashboardScreen(navigateToExpensesHook = { viewModel.navigateToExpense() })`
+- `ExpensesPage` → Collects `viewModel.ETExpenseList.collectAsStateWithLifecycle()` and renders `ExpenseScreen`
+- `ExpenseDetailPage` → Collects `viewModel.ETExpenseList.collectAsStateWithLifecycle()`, finds `currentExpense` by `key.expenseItem` ID, and renders `ExpenseDetailScreen` with `onUpdate`
+- `else` fallback → `DashboardScreen(...)` (redundant branch; `ETAppPages` is sealed so `when` is already exhaustive)
 
 ---
 
 ## Focus Clearing Workaround
 
-In `MainActivity.kt` (lines 29–36):
+In `MainActivity.kt`:
 
 ```kotlin
 val currentPageKey = viewModel.backStack.last()
 val focusManager = LocalFocusManager.current
 
-// Clear focus whenever the top of the stack changes (fixing the double-tap!)
+// Clear focus on route changes so the previous screen does not swallow the first tap.
 LaunchedEffect(currentPageKey) {
     focusManager.clearFocus()
 }
 ```
 
 > [!info] Why This Exists
-> When navigating between screens, lingering focus on a previous screen's element can intercept the first tap on the new screen (causing a "double-tap required" bug). Clearing focus on every top-of-stack key change guarantees clean touch handling immediately after navigation.
+> When navigating between screens, lingering focus on a previous screen's element can intercept the first tap on the new screen (causing a "double-tap required" bug). Clearing focus on every top-of-stack key change keeps touch handling clean right after navigation.

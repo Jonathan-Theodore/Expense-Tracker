@@ -4,8 +4,8 @@ tags:
   - architecture
   - viewmodel
   - stateflow
-  - logic
-updated: 2026-12-19
+  - domain
+updated: 2026-12-21
 ---
 
 # State Management & ViewModel
@@ -14,9 +14,9 @@ updated: 2026-12-19
 
 ## `ETViewModel`
 
-**File:** `app/src/main/java/io/deznic/expensetracker/viewmodel/ETViewModel.kt`
+**File:** `app/src/main/java/io/deznic/expensetracker/ui/viewmodel/ETViewModel.kt`
 
-`ETViewModel` extends `androidx.lifecycle.ViewModel` and currently acts as the single centralized state holder for both **navigation** and **expense data**.
+`ETViewModel` extends `androidx.lifecycle.ViewModel` and acts as the single state holder for **navigation back stack state** and **in-memory expense data**. It no longer constructs Composable screens directly (route-to-screen mapping now lives in `navigation/AppNavigation.kt`).
 
 ### State Properties
 
@@ -24,9 +24,14 @@ updated: 2026-12-19
 |---|---|---|---|---|
 | `backStack` | `SnapshotStateList<ETAppPages>` | `public val` | `[ETAppPages.Dashboard]` | Active — drives `NavDisplay` |
 | `_expenseList` | `MutableStateFlow<List<ETExpense>>` | `private val` | `emptyList()` → populated in `init` | Active |
-| `ETExpenseList` | `StateFlow<List<ETExpense>>` | `public val` | Exposed via `.asStateFlow()` | Active — collected in `MainActivity` |
+| `ETExpenseList` | `StateFlow<List<ETExpense>>` | `public val` | Exposed via `.asStateFlow()` | Active — collected in `AppNavigation.kt` |
 | `_selectedExpense` | `MutableStateFlow<ETExpense>` | `private val` | `ETExpense()` (dummy default) | **Unused** |
 | `ETSelectedExpense` | `StateFlow<ETExpense>` | `public val` | Exposed via `.asStateFlow()` | **Unused** |
+
+### State Mutations
+
+- **`updateExpenseDetail(dataId: String, itemId: String, updatedName: String)`**  
+  Updates a single `ETExpenseItem`'s `name` immutably using `_expenseList.update { ... }`, copying only the matching parent `ETExpense` and target `ETExpenseItem`. Triggered by inline `TextField` edits inside [[Reusable Components|ExpenseItemComp]].
 
 ### Initialization & Data Loading
 
@@ -40,24 +45,26 @@ init {
 }
 ```
 
-Currently, `loadExpenses()` synchronously loads the hardcoded `dummyETExpenseList` from [[Data Models|ETDataType.kt]] into memory.
+Currently, `loadExpenses()` synchronously loads the hardcoded `dummyETExpenseList` from [[Data Models|SampleExpenseData.kt]] into memory.
 
 ### Lifecycle Integration
 
-In `MainActivity.kt`, `ETExpenseList` is collected lifecycle-safely:
+In `navigation/AppNavigation.kt`, `ETExpenseList` is collected lifecycle-safely inside the `ExpensesPage` and `ExpenseDetailPage` entries:
+
 ```kotlin
-val expenseLists by viewModel.ETExpenseList.collectAsStateWithLifecycle()
+val expenseList by viewModel.ETExpenseList.collectAsStateWithLifecycle()
 ```
-Using `collectAsStateWithLifecycle()` automatically pauses collection when the Activity enters the background.
+
+Using `collectAsStateWithLifecycle()` automatically pauses collection when the lifecycle drops below `STARTED`.
 
 ---
 
-## Logic Layer: `ExpensesManager`
+## Domain Layer: `ExpensesManager`
 
-**File:** `app/src/main/java/io/deznic/expensetracker/logic/ExpensesManager.kt`
+**File:** `app/src/main/java/io/deznic/expensetracker/domain/ExpensesManager.kt`
 
 ```kotlin
-package io.deznic.expensetracker.logic
+package io.deznic.expensetracker.domain
 
 object ExpensesManager {
 
@@ -65,19 +72,18 @@ object ExpensesManager {
 ```
 
 > [!todo] Placeholder Singleton
-> `ExpensesManager` is currently an empty Kotlin `object`. Based on its package (`io.deznic.expensetracker.logic`) and naming, it is intended to house domain/business logic such as:
+> `ExpensesManager` is currently an empty Kotlin `object`. Based on its package (`io.deznic.expensetracker.domain`) and naming, it is intended to house business logic such as:
 > - CRUD operations (adding, updating, deleting `ETExpense` & `ETExpenseItem`)
 > - Filtering expenses by date/month (`DateSelectorComp`) and tags (`ETag`)
 > - Aggregating totals (monthly sum, category percentages for `DashboardChartComp`)
-> - Persisting/loading data from local storage (e.g., Room database or JSON/DataStore)
+> - Persisting/loading data from local storage (e.g., Room database or DataStore)
 
 ---
 
-## Architectural Notes & Suggestions
+## Architectural Notes
 
-> [!warning] ViewModel Holds Composable References
-> `ETViewModel.appEntries()` directly constructs Compose UI trees (`DashboardScreen`, `ExpenseScreen`, `ExpenseDetailScreen`) inside the `viewmodel` package. While convenient in early prototyping, moving `appEntries` into a dedicated `ui/navigation/` composable or helper function keeps `ETViewModel` decoupled from UI composables and easier to unit test.
+> [!success] Decoupled Navigation Mapping
+> `appEntries()` has been extracted from `ETViewModel` into `navigation/AppNavigation.kt`, and unused imports/commented debug logs were removed from `ETViewModel.kt`.
 
-> [!note] Unused Imports & Dead State in `ETViewModel.kt`
-> - `ETSelectedExpense` / `_selectedExpense` was superseded when `ETAppPages.ExpenseDetailPage` began carrying `val expenseItem: ETExpense` directly.
-> - Unused imports exist for `Snapshot`, `viewModelScope`, `ETag`, `ETags`, `update`, and `launch` (likely scaffolding for upcoming asynchronous mutations).
+> [!note] Remaining Dead State
+> - `ETSelectedExpense` / `_selectedExpense` is still unused because `ETAppPages.ExpenseDetailPage` passes the expense ID and looks up the active item from `ETExpenseList`.

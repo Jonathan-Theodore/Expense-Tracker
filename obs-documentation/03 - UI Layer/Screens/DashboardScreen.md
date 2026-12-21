@@ -4,14 +4,15 @@ tags:
   - ui
   - screen
   - dashboard
-updated: 2026-12-19
+updated: 2026-12-21
 ---
 
 # DashboardScreen
 
 ← Back to [[UI Overview]] | [[00 - Home (MOC)]]
 
-**Source File:** `app/src/main/java/io/deznic/expensetracker/ui/pages/DashboardScreen.kt`  
+**Source File:** `app/src/main/java/io/deznic/expensetracker/ui/screens/dashboard/DashboardScreen.kt`  
+**Co-located Components:** `app/src/main/java/io/deznic/expensetracker/ui/screens/dashboard/DashboardComponents.kt`  
 **Route Key:** `ETAppPages.Dashboard` (Start destination in [[Navigation & Routing]])
 
 ---
@@ -68,11 +69,11 @@ fun DashboardScreen(
 
 ## Observations & TODOs
 
-- `fun tes() {}` on line 35 is an unused stub function.
+- `fun tes() {}` is an unused stub function.
 - `TopBarComp("temp")` still uses a temporary title string instead of `"Dashboard"`.
 - Both bottom `Button` composables apply `.background(Color.Red/Blue)` on the `Modifier` while keeping Material `Button`'s default fill inside, and have no icon/text content yet.
 - `DashboardExpenseComp` and `DashboardChartComp` do not yet receive computed data from `ETExpenseList`.
-- `@Preview fun ProtoPreview()` is commented out.
+- `@Preview fun ProtoPreview()` is currently empty.
 
 ---
 

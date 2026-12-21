@@ -1,12 +1,10 @@
-package io.deznic.expensetracker.ui.components
+package io.deznic.expensetracker.ui.screens.dashboard
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -24,11 +22,13 @@ import com.deznic.expensetracker.R
 import io.deznic.expensetracker.ui.theme.CascadiaMono
 import io.deznic.expensetracker.ui.theme.ETTypography
 
+/**
+ * Displays the monthly expense summary placeholder on the dashboard.
+ */
 @Composable
 fun DashboardExpenseComp() {
     Column(
         modifier = Modifier
-//            .background(Color.Blue)
             .fillMaxWidth()
             .padding(32.dp)
     ) {
@@ -46,6 +46,9 @@ fun DashboardExpenseComp() {
     }
 }
 
+/**
+ * Displays a placeholder pie chart icon and bar for expense visualization on the dashboard.
+ */
 @Composable
 fun DashboardChartComp() {
     Column(
@@ -67,4 +70,3 @@ fun DashboardChartComp() {
         )
     }
 }
-
